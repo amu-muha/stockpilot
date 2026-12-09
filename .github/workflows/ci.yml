@@ -106,3 +106,4 @@ jobs:
 
       - name: Build frontend Docker image
         run: docker build -t stockpilot-frontend:ci ./frontend
+
