@@ -1,0 +1,220 @@
+openapi: 3.0.3
+info:
+  title: StockPilot API
+  version: 1.0.0
+  description: Full-Stack Inventory & Business Management SaaS REST API.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+security:
+  - BearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Basic health check
+      security: []
+      responses:
+        '200':
+          description: Service healthy
+  /health/live:
+    get:
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: Alive
+  /health/ready:
+    get:
+      summary: Readiness probe (PostgreSQL & Redis)
+      security: []
+      responses:
+        '200':
+          description: Ready
+        '503':
+          description: Dependency unavailable
+  /health/deep:
+    get:
+      summary: Detailed runtime & dependency metrics (ADMIN)
+      responses:
+        '200':
+          description: Detailed metrics
+  /auth/register:
+    post:
+      summary: Register a new STAFF user
+      security: []
+      responses:
+        '201':
+          description: Registered
+  /auth/login:
+    post:
+      summary: Authenticate user and issue JWT + refresh cookie
+      security: []
+      responses:
+        '200':
+          description: Authenticated
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      security: []
+      responses:
+        '200':
+          description: Refreshed
+  /auth/logout:
+    post:
+      summary: Revoke refresh token
+      responses:
+        '200':
+          description: Logged out
+  /auth/me:
+    get:
+      summary: Get current authenticated user
+      responses:
+        '200':
+          description: Current user
+    patch:
+      summary: Update own profile
+      responses:
+        '200':
+          description: Updated
+  /auth/change-password:
+    post:
+      summary: Change own password
+      responses:
+        '200':
+          description: Password changed
+  /users:
+    get:
+      summary: List users (ADMIN)
+      responses:
+        '200':
+          description: User list
+    post:
+      summary: Create employee (ADMIN)
+      responses:
+        '201':
+          description: Created
+  /products:
+    get:
+      summary: List products with pagination, search, filter, sort
+      responses:
+        '200':
+          description: Paginated products
+    post:
+      summary: Create product (ADMIN, MANAGER)
+      responses:
+        '201':
+          description: Created
+  /products/low-stock:
+    get:
+      summary: List low-stock products (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Low-stock products
+  /products/{id}:
+    get:
+      summary: Get product details
+      responses:
+        '200':
+          description: Product details
+    put:
+      summary: Update product metadata (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Updated
+    delete:
+      summary: Deactivate product (ADMIN)
+      responses:
+        '200':
+          description: Deactivated
+  /categories:
+    get:
+      summary: List categories
+      responses:
+        '200':
+          description: Category list
+    post:
+      summary: Create category (ADMIN, MANAGER)
+      responses:
+        '201':
+          description: Created
+  /suppliers:
+    get:
+      summary: List suppliers (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Supplier list
+    post:
+      summary: Create supplier (ADMIN, MANAGER)
+      responses:
+        '201':
+          description: Created
+  /inventory/stock-in:
+    post:
+      summary: Add stock (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Stock added
+  /inventory/stock-out:
+    post:
+      summary: Remove stock (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Stock removed
+  /inventory/adjustments:
+    post:
+      summary: Adjust physical stock count (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Adjusted
+  /inventory/returns:
+    post:
+      summary: Record returned stock (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Returned
+  /inventory/movements:
+    get:
+      summary: List stock movements (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Movements list
+  /inventory/summary:
+    get:
+      summary: Inventory valuation summary (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Summary
+  /sales:
+    post:
+      summary: Atomic sale checkout (ADMIN, MANAGER, STAFF)
+      responses:
+        '201':
+          description: Sale completed
+    get:
+      summary: List sales (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Sales list
+  /sales/{id}/cancel:
+    post:
+      summary: Cancel sale and restore inventory (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Cancelled
+  /analytics/overview:
+    get:
+      summary: Dashboard KPIs (ADMIN, MANAGER)
+      responses:
+        '200':
+          description: Overview metrics
+  /notifications:
+    get:
+      summary: List current user's notifications
+      responses:
+        '200':
+          description: Notifications list
