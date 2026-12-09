@@ -197,4 +197,3 @@ func New(deps Dependencies) http.Handler {
 
 	return r
 }
-

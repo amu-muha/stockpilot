@@ -128,3 +128,4 @@ DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS refresh_tokens;
 DROP TABLE IF EXISTS users;
 -- +goose StatementEnd
+

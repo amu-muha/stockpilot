@@ -19,4 +19,3 @@ func TestEmailAndPasswordValidation(t *testing.T) {
 		t.Fatalf("normalizeEmail = %q, want john@example.com", got)
 	}
 }
-

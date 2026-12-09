@@ -93,4 +93,3 @@ func main() {
 
 	slog.Info("seed completed", "adminEmail", adminEmail)
 }
-

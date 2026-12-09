@@ -88,4 +88,3 @@ func main() {
 		logger.Error("graceful shutdown failed", "error", err)
 	}
 }
-

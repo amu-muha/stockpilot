@@ -42,4 +42,3 @@ func TestRequireRoles(t *testing.T) {
 		}
 	})
 }
-

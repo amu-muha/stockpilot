@@ -7,10 +7,10 @@ import (
 
 // Envelope is the standard API response structure across all endpoints.
 type Envelope struct {
-	Success bool        `json:"success"`
-	Message string      `json:"message,omitempty"`
-	Data    any         `json:"data,omitempty"`
-	Error   *ErrorBody  `json:"error,omitempty"`
+	Success bool       `json:"success"`
+	Message string     `json:"message,omitempty"`
+	Data    any        `json:"data,omitempty"`
+	Error   *ErrorBody `json:"error,omitempty"`
 }
 
 // ErrorBody holds machine-readable error codes and optional details.

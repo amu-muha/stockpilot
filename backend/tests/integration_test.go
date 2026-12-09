@@ -264,4 +264,3 @@ func TestEndToEndWorkflowAndConcurrency(t *testing.T) {
 		t.Fatalf("final quantity = %d, want 0", fetched.Quantity)
 	}
 }
-

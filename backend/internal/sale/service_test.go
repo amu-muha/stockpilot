@@ -35,4 +35,3 @@ func TestCalculateSaleTotalIgnoresInvalid(t *testing.T) {
 		t.Fatalf("CalculateTotal() = %.2f, want %.2f", got, want)
 	}
 }
-

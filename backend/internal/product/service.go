@@ -16,9 +16,9 @@ import (
 var ErrInvalidInput = errors.New("invalid product input")
 
 const (
-	listGenKey      = "products:list:gen"
-	lowStockKey     = "products:low-stock"
-	analyticsOvKey  = "analytics:overview"
+	listGenKey     = "products:list:gen"
+	lowStockKey    = "products:low-stock"
+	analyticsOvKey = "analytics:overview"
 )
 
 // ListResult holds paginated product results.
