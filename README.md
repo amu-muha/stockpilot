@@ -187,3 +187,4 @@ Validate recovery into a disposable database and measure restore duration (RTO):
 ## API Documentation
 
 See [docs/openapi.yaml](docs/openapi.yaml) for the OpenAPI 3.0 specification covering all `/api/v1` modules (`auth`, `users`, `products`, `categories`, `suppliers`, `inventory`, `sales`, `analytics`, `notifications`, and `health`).
+
