@@ -218,3 +218,4 @@ paths:
       responses:
         '200':
           description: Notifications list
+
