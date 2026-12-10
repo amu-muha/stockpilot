@@ -58,3 +58,4 @@ psql "${RESTORE_URL}" -c "
     (SELECT COUNT(*) FROM stock_movements) AS stock_movements;
 "
 echo "Restore validation PASSED."
+
