@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"strings"
 	"time"
@@ -47,10 +48,15 @@ func Load() (*Config, error) {
 		}
 	}
 
+	dbURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	if dbURL == "" {
+		dbURL = buildDatabaseURLFromParts()
+	}
+
 	cfg := &Config{
 		AppEnv:             getEnv("APP_ENV", "development"),
 		AppPort:            getEnv("APP_PORT", "8080"),
-		DatabaseURL:        os.Getenv("DATABASE_URL"),
+		DatabaseURL:        dbURL,
 		RedisURL:           getEnv("REDIS_URL", "redis://localhost:6379"),
 		JWTAccessSecret:    getEnv("JWT_ACCESS_SECRET", "dev-access-secret-change-in-production"),
 		JWTRefreshSecret:   getEnv("JWT_REFRESH_SECRET", "dev-refresh-secret-change-in-production"),
@@ -92,4 +98,23 @@ func parseDurationEnv(key string, fallback time.Duration) (time.Duration, error)
 		return 0, fmt.Errorf("invalid duration for %s: %w", key, err)
 	}
 	return d, nil
+}
+
+func buildDatabaseURLFromParts() string {
+	user := os.Getenv("POSTGRES_USER")
+	pass := os.Getenv("POSTGRES_PASSWORD")
+	db := os.Getenv("POSTGRES_DB")
+	if user == "" || db == "" {
+		return ""
+	}
+	host := getEnv("POSTGRES_HOST", "localhost")
+	port := getEnv("POSTGRES_PORT", "5432")
+	u := &url.URL{
+		Scheme:   "postgres",
+		User:     url.UserPassword(user, pass),
+		Host:     host + ":" + port,
+		Path:     "/" + db,
+		RawQuery: "sslmode=disable",
+	}
+	return u.String()
 }
