@@ -18,3 +18,4 @@ export function StatusBadge({ label, variant = 'slate' }: StatusBadgeProps) {
     </span>
   );
 }
+
