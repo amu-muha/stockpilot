@@ -151,3 +151,4 @@ export interface ApiEnvelope<T> {
     details?: unknown;
   };
 }
+
