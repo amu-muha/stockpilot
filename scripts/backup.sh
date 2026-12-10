@@ -43,3 +43,4 @@ fi
 # Apply retention policy
 DELETED=$(find "${BACKUP_DIR}" -name "stockpilot_*.dump" -type f -mtime +"${RETENTION_DAYS}" -print -delete | wc -l)
 log "Retention cleanup complete (removed ${DELETED} file(s) older than ${RETENTION_DAYS} days)."
+
