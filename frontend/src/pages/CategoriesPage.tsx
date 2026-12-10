@@ -132,3 +132,4 @@ export function CategoriesPage() {
     </div>
   );
 }
+
