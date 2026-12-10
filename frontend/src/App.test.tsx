@@ -21,3 +21,4 @@ describe('LoginPage', () => {
     expect(screen.getByText('Create a staff account')).toBeTruthy();
   });
 });
+
