@@ -11,6 +11,7 @@ import type {
   Product,
   Sale,
   StockMovement,
+  TopProduct,
 } from '../types';
 
 export function DashboardPage() {
@@ -23,6 +24,7 @@ export function DashboardPage() {
   const [lowStock, setLowStock] = useState<Product[]>([]);
   const [recentSales, setRecentSales] = useState<Sale[]>([]);
   const [recentMoves, setRecentMoves] = useState<StockMovement[]>([]);
+  const [topProducts, setTopProducts] = useState<TopProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -31,13 +33,14 @@ export function DashboardPage() {
     setError('');
     try {
       if (isManagerOrAdmin) {
-        const [ovRes, salesChartRes, invChartRes, lowRes, salesRes, movesRes] = await Promise.all([
+        const [ovRes, salesChartRes, invChartRes, lowRes, salesRes, movesRes, topRes] = await Promise.all([
           api.get('/analytics/overview'),
           api.get('/analytics/sales'),
           api.get('/analytics/inventory'),
           api.get('/products/low-stock'),
           api.get('/sales?limit=5'),
           api.get('/inventory/movements?limit=5'),
+          api.get('/analytics/top-products?limit=5'),
         ]);
         setOverview(ovRes.data.data);
         setDailySales(salesChartRes.data.data || []);
@@ -45,6 +48,7 @@ export function DashboardPage() {
         setLowStock(lowRes.data.data || []);
         setRecentSales(salesRes.data.data || []);
         setRecentMoves(movesRes.data.data || []);
+        setTopProducts(topRes.data.data || []);
       } else {
         const prodRes = await api.get('/products?limit=5');
         setOverview({
@@ -256,40 +260,73 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5">
-            <h2 className="mb-3 text-base font-semibold text-slate-900">Recent Inventory Movements</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="py-2">Product</th>
-                    <th className="py-2">Type</th>
-                    <th className="py-2">Delta</th>
-                    <th className="py-2">By</th>
-                    <th className="py-2">Note</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {recentMoves.map((m) => (
-                    <tr key={m.id}>
-                      <td className="py-2 font-medium text-slate-900">{m.productName}</td>
-                      <td className="py-2">
-                        <StatusBadge label={m.movementType} variant="blue" />
-                      </td>
-                      <td className="py-2 font-mono">{m.quantity > 0 ? `+${m.quantity}` : m.quantity}</td>
-                      <td className="py-2 text-slate-600">{m.userName}</td>
-                      <td className="py-2 text-slate-500">{m.note}</td>
-                    </tr>
-                  ))}
-                  {recentMoves.length === 0 && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-3 text-base font-semibold text-slate-900">Top-Selling Products</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
                     <tr>
-                      <td colSpan={5} className="py-4 text-center text-slate-500">
-                        No movements recorded yet.
-                      </td>
+                      <th className="py-2">Product</th>
+                      <th className="py-2">Units Sold</th>
+                      <th className="py-2 text-right">Revenue</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {topProducts.map((tp) => (
+                      <tr key={tp.productId}>
+                        <td className="py-2 font-medium text-slate-900">{tp.name}</td>
+                        <td className="py-2 text-slate-600">{tp.unitsSold}</td>
+                        <td className="py-2 text-right font-medium">{formatCurrency(tp.totalSales)}</td>
+                      </tr>
+                    ))}
+                    {topProducts.length === 0 && (
+                      <tr>
+                        <td colSpan={3} className="py-4 text-center text-slate-500">
+                          No top products recorded yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-5">
+              <h2 className="mb-3 text-base font-semibold text-slate-900">Recent Inventory Movements</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                    <tr>
+                      <th className="py-2">Product</th>
+                      <th className="py-2">Type</th>
+                      <th className="py-2">Delta</th>
+                      <th className="py-2">By</th>
+                      <th className="py-2">Note</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {recentMoves.map((m) => (
+                      <tr key={m.id}>
+                        <td className="py-2 font-medium text-slate-900">{m.productName}</td>
+                        <td className="py-2">
+                          <StatusBadge label={m.movementType} variant="blue" />
+                        </td>
+                        <td className="py-2 font-mono">{m.quantity > 0 ? `+${m.quantity}` : m.quantity}</td>
+                        <td className="py-2 text-slate-600">{m.userName}</td>
+                        <td className="py-2 text-slate-500">{m.note}</td>
+                      </tr>
+                    ))}
+                    {recentMoves.length === 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-4 text-center text-slate-500">
+                          No movements recorded yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
         </>
