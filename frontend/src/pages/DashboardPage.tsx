@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
-import { AlertTriangle, DollarSign, Package, TrendingUp } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, DollarSign, Package, RefreshCw, ShoppingCart, TrendingUp } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api, extractErrorMessage, formatCurrency } from '../services/api';
 import { StatusBadge } from '../components/StatusBadge';
@@ -25,54 +26,47 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-
-    async function load() {
-      setLoading(true);
-      setError('');
-      try {
-        if (isManagerOrAdmin) {
-          const [ovRes, salesChartRes, invChartRes, lowRes, salesRes, movesRes] = await Promise.all([
-            api.get('/analytics/overview'),
-            api.get('/analytics/sales'),
-            api.get('/analytics/inventory'),
-            api.get('/products/low-stock'),
-            api.get('/sales?limit=5'),
-            api.get('/inventory/movements?limit=5'),
-          ]);
-          if (!active) return;
-          setOverview(ovRes.data.data);
-          setDailySales(salesChartRes.data.data || []);
-          setCatInventory(invChartRes.data.data || []);
-          setLowStock(lowRes.data.data || []);
-          setRecentSales(salesRes.data.data || []);
-          setRecentMoves(movesRes.data.data || []);
-        } else {
-          const prodRes = await api.get('/products?limit=5');
-          if (!active) return;
-          setOverview({
-            totalProducts: prodRes.data.data?.pagination?.total ?? 0,
-            totalCategories: 0,
-            totalSuppliers: 0,
-            totalInventoryValue: 0,
-            lowStockProducts: 0,
-            todaySales: 0,
-            monthlySales: 0,
-          });
-        }
-      } catch (err) {
-        if (active) setError(extractErrorMessage(err, 'Failed to load dashboard'));
-      } finally {
-        if (active) setLoading(false);
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      if (isManagerOrAdmin) {
+        const [ovRes, salesChartRes, invChartRes, lowRes, salesRes, movesRes] = await Promise.all([
+          api.get('/analytics/overview'),
+          api.get('/analytics/sales'),
+          api.get('/analytics/inventory'),
+          api.get('/products/low-stock'),
+          api.get('/sales?limit=5'),
+          api.get('/inventory/movements?limit=5'),
+        ]);
+        setOverview(ovRes.data.data);
+        setDailySales(salesChartRes.data.data || []);
+        setCatInventory(invChartRes.data.data || []);
+        setLowStock(lowRes.data.data || []);
+        setRecentSales(salesRes.data.data || []);
+        setRecentMoves(movesRes.data.data || []);
+      } else {
+        const prodRes = await api.get('/products?limit=5');
+        setOverview({
+          totalProducts: prodRes.data.data?.pagination?.total ?? 0,
+          totalCategories: 0,
+          totalSuppliers: 0,
+          totalInventoryValue: 0,
+          lowStockProducts: 0,
+          todaySales: 0,
+          monthlySales: 0,
+        });
       }
+    } catch (err) {
+      setError(extractErrorMessage(err, 'Failed to load dashboard'));
+    } finally {
+      setLoading(false);
     }
-
-    load();
-    return () => {
-      active = false;
-    };
   }, [isManagerOrAdmin]);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   if (loading) {
     return <div className="py-12 text-center text-sm text-slate-500">Loading dashboard...</div>;
@@ -87,15 +81,37 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
-        <p className="text-sm text-slate-500">Welcome back, {user?.name}. Here is your business overview.</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">Dashboard</h1>
+          <p className="text-sm text-slate-500">Welcome back, {user?.name}. Here is your business overview.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          >
+            <RefreshCw className="h-4 w-4" /> Refresh
+          </button>
+          <Link
+            to="/sales"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            <ShoppingCart className="h-4 w-4" /> New Sale
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryCard
           title="Total Products"
           value={String(overview?.totalProducts ?? 0)}
+          subtitle={
+            isManagerOrAdmin
+              ? `${overview?.totalCategories ?? 0} categories • ${overview?.totalSuppliers ?? 0} suppliers`
+              : undefined
+          }
           icon={<Package className="h-5 w-5 text-indigo-600" />}
         />
         <SummaryCard
